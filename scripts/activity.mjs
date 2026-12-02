@@ -4,7 +4,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const USER = process.env.PROFILE_USER || "zielonyxiom";
-const TOKEN = process.env.GITHUB_TOKEN;
+// PROFILE_TOKEN (a personal token, read:user) also counts private contributions; GITHUB_TOKEN sees public ones only.
+const TOKEN = process.env.PROFILE_TOKEN || process.env.GITHUB_TOKEN;
 const OUT = new URL("../assets/activity.svg", import.meta.url);
 
 const FONT = process.env.PREVIEW_MONO || `Consolas, 'Lucida Console', 'Courier New', monospace`;
@@ -35,7 +36,7 @@ async function load() {
   const commits = [];
   for (const r of repos.slice(0, 10)) {
     const list = await api(`/repos/${r.full_name}/commits?author=${USER}&per_page=6`).catch(() => []);
-    for (const c of list)
+    for (const c of list.filter((c) => !c.commit.message.startsWith("Merge ")))
       commits.push({ repo: r.name, date: c.commit.author.date, message: c.commit.message.split("\n")[0] });
   }
   commits.sort((a, b) => b.date.localeCompare(a.date));
@@ -110,7 +111,7 @@ function render({ total, weeks, commits }) {
   out.push(txt(X, y, `C:\\Users\\${USER}> git log --all-repos --oneline -${commits.length}`)); y += LH;
   for (const c of commits) {
     const msg = c.message.length > 70 ? c.message.slice(0, 67) + "..." : c.message;
-    out.push(`<text x="${X}" y="${y}" font-size="16" xml:space="preserve"><tspan fill="${DIM}">${esc(c.date.slice(0, 10))}  ${esc(c.repo.padEnd(18))}</tspan><tspan fill="${FG}">${esc(msg)}</tspan></text>`);
+    out.push(`<text x="${X}" y="${y}" font-size="16" xml:space="preserve"><tspan fill="${DIM}">${esc(c.date.slice(0, 10))}  ${esc(c.repo.padEnd(19))}</tspan><tspan fill="${FG}">${esc(msg)}</tspan></text>`);
     y += LH;
   }
   y += LH * 0.4;
