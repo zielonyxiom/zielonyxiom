@@ -388,6 +388,7 @@
 <text x="830" y="150.2" fill="#33ff33" font-size="14" xml:space="preserve">█</text>
 <text x="830" y="167.2" fill="#33ff33" font-size="14" xml:space="preserve">█</text>
 <text x="830" y="184.2" fill="#0b3d0b" font-size="14" xml:space="preserve">·</text>
+<text x="830" y="201.2" fill="#0b3d0b" font-size="14" xml:space="preserve">·</text>
 <text x="76" y="241.2" fill="#1a9c1a" font-size="13" xml:space="preserve">less</text>
 <text x="116" y="241.2" fill="#0b3d0b" font-size="14" xml:space="preserve">·</text>
 <text x="130.5" y="241.2" fill="#33ff33" font-size="14" xml:space="preserve">░</text>
@@ -400,7 +401,7 @@
 <text x="900" y="126.4" fill="#33ff33" font-size="16" xml:space="preserve">+------------------------------+</text>
 <text x="900" y="148.4" fill="#33ff33" font-size="16" xml:space="preserve">| active days    11            |</text>
 <text x="900" y="170.4" fill="#33ff33" font-size="16" xml:space="preserve">| longest streak 2 days        |</text>
-<text x="900" y="192.4" fill="#33ff33" font-size="16" xml:space="preserve">| current streak 2 days        |</text>
+<text x="900" y="192.4" fill="#33ff33" font-size="16" xml:space="preserve">| current streak 0 days        |</text>
 <text x="900" y="214.4" fill="#33ff33" font-size="16" xml:space="preserve">| busiest day    2026-12-02    |</text>
 <text x="900" y="236.4" fill="#33ff33" font-size="16" xml:space="preserve">+------------------------------+</text>
 <text x="28" y="280.8" fill="#33ff33" font-size="16" xml:space="preserve">C:\Users\zielonyxiom&gt; git log --all-repos --oneline -6</text>
