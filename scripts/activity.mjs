@@ -1,16 +1,15 @@
-// Draws assets/activity.svg: the contribution graph and recent commits as a green-on-black command prompt.
+// Draws assets/activity.svg: the contribution graph as a stud baseplate, plus recent commits. The look is in DESIGN.md.
 // Runs in GitHub Actions every day (see .github/workflows/activity.yml). Needs GITHUB_TOKEN. Node 20+, no packages.
 // Local test without network: node scripts/activity.mjs --data sample.json
 import { readFileSync, writeFileSync } from "node:fs";
+import { C, SANS, brick, esc, shade, svg } from "./studs.mjs";
 
 const USER = process.env.PROFILE_USER || "zielonyxiom";
 // PROFILE_TOKEN (a personal token, read:user) also counts private contributions; GITHUB_TOKEN sees public ones only.
 const TOKEN = process.env.PROFILE_TOKEN || process.env.GITHUB_TOKEN;
 const OUT = new URL("../assets/activity.svg", import.meta.url);
 
-const FONT = process.env.PREVIEW_MONO || `Consolas, 'Lucida Console', 'Courier New', monospace`;
-const BG = "#000000", FG = "#33ff33", DIM = "#1a9c1a", OFF = "#0b3d0b";
-const LEVELS = ["·", "░", "▒", "▓", "█"];
+const LEVELS = [null, "#93d8a4", "#5fc97a", "#35a855", "#1f7d3c"];
 const LEVEL_OF = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
 
 const api = async (path, body) => {
@@ -34,7 +33,7 @@ async function load() {
 
   const repos = await api(`/users/${USER}/repos?type=owner&sort=pushed&per_page=30`);
   const commits = [];
-  for (const r of repos.slice(0, 10)) {
+  for (const r of repos.filter((r) => !r.fork).slice(0, 10)) {
     const list = await api(`/repos/${r.full_name}/commits?author=${USER}&per_page=6`).catch(() => []);
     for (const c of list.filter((c) => !c.commit.message.startsWith("Merge ")))
       commits.push({ repo: r.name, date: c.commit.author.date, message: c.commit.message.split("\n")[0] });
@@ -47,9 +46,11 @@ async function load() {
   };
 }
 
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const txt = (x, y, s, fill = FG, size = 16) =>
-  `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" xml:space="preserve">${esc(s)}</text>`;
+const txt = (x, y, s, size = 26, weight = 400, extra = "") =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}"${extra}>${esc(s)}</text>`;
+const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const day = (iso) => new Date(iso.slice(0, 10) + "T00:00:00Z").toLocaleString("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
 function stats(weeks) {
   const days = weeks.flat();
@@ -67,64 +68,31 @@ function stats(weeks) {
 
 function render({ total, weeks, commits }) {
   const s = stats(weeks);
-  const out = [];
-  const X = 28, LH = 22;
-  let y = 34;
-  out.push(txt(X, y, `C:\\Users\\${USER}> contributions --last-year`)); y += LH;
-  out.push(txt(X, y, `${total} contributions in the last year`)); y += LH * 1.6;
+  const title = `${plural(total, "contribution")} in the last year`;
+  const X = 48, cell = 1184 / weeks.length, size = cell - 2;
+  const out = [txt(X, 84, title, 44, 700)];
+  out.push(txt(X, 126, `${plural(s.active, "active day")}, longest streak ${plural(s.best, "day")}` + (s.current ? `, current streak ${plural(s.current, "day")}` : "")));
 
-  // graph: one character per day, 53 columns x 7 rows
-  const gx = X + 48, px = 14.5, py = 17;
-  let lastMonth = "", lastIdx = -9;
+  let y = 184, lastMonth = "", lastIdx = -9;
   weeks.forEach((w, i) => {
     const m = new Date(w[w.length - 1].date + "T00:00:00Z").toLocaleString("en", { month: "short", timeZone: "UTC" });
-    if (m !== lastMonth) { if (i - lastIdx >= 3 && i < weeks.length - 2) { out.push(txt(gx + i * px, y, m, DIM, 13)); lastIdx = i; } lastMonth = m; }
+    if (m !== lastMonth && i - lastIdx >= 3 && i < weeks.length - 2) { out.push(txt(+(X + i * cell).toFixed(1), y, m, 22)); lastIdx = i; }
+    lastMonth = m;
   });
-  y += 8;
-  ["", "Mon", "", "Wed", "", "Fri", ""].forEach((d, r) => d && out.push(txt(X, y + (r + 1) * py, d, DIM, 13)));
+  y += 14;
   const firstDay = new Date(weeks[0][0].date + "T00:00:00Z").getUTCDay();
-  weeks.forEach((w, i) =>
-    w.forEach((d, k) => {
-      const row = i === 0 ? k + firstDay : k;
-      out.push(txt(gx + i * px, y + (row + 1) * py, LEVELS[d.level], d.level ? FG : OFF, 14));
-    }));
-  y += 8 * py + 6;
-  out.push(txt(gx, y, "less", DIM, 13));
-  LEVELS.forEach((c, i) => out.push(txt(gx + 40 + i * px, y, c, i ? FG : OFF, 14)));
-  out.push(txt(gx + 48 + LEVELS.length * px, y, "more", DIM, 13));
+  weeks.forEach((w, i) => w.forEach((d, k) =>
+    out.push(brick(X + i * cell, y + (i === 0 ? k + firstDay : k) * cell, size, LEVELS[d.level] ?? shade(C.mint, 0.45)))));
+  y += 7 * cell + 56;
 
-  // summary box, right of the graph
-  const box = [
-    "+------------------------------+",
-    "|            summary           |",
-    "+------------------------------+",
-    `| active days    ${String(s.active).padEnd(14)}|`,
-    `| longest streak ${(s.best + " days").padEnd(14)}|`,
-    `| current streak ${(s.current + " days").padEnd(14)}|`,
-    `| busiest day    ${s.top.date.padEnd(14)}|`,
-    "+------------------------------+",
-  ];
-  box.forEach((l, i) => out.push(txt(900, 34 + LH * 2.2 + i * LH, l)));
-
-  // recent commits
-  y += LH * 1.8;
-  out.push(txt(X, y, `C:\\Users\\${USER}> git log --all-repos --oneline -${commits.length}`)); y += LH;
-  for (const c of commits) {
-    const msg = c.message.length > 70 ? c.message.slice(0, 67) + "..." : c.message;
-    out.push(`<text x="${X}" y="${y}" font-size="16" xml:space="preserve"><tspan fill="${DIM}">${esc(c.date.slice(0, 10))}  ${esc(c.repo.padEnd(19))}</tspan><tspan fill="${FG}">${esc(msg)}</tspan></text>`);
-    y += LH;
+  const recent = commits.slice(0, 4);
+  if (recent.length) out.push(txt(X, y, "Latest commits", 28, 700));
+  for (const c of recent) {
+    y += 42;
+    out.push(txt(X, y, day(c.date)), txt(X + 110, y, clip(c.repo, 18), 26, 700), txt(X + 370, y, clip(c.message, 58)));
   }
-  y += LH * 0.4;
-  out.push(txt(X, y, `C:\\Users\\${USER}> █`));
-  const h = Math.ceil(y + 18);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="${h}" viewBox="0 0 1280 ${h}" role="img" aria-label="${total} contributions in the last year">
-<title>${total} contributions in the last year</title>
-<rect width="1280" height="${h}" fill="${BG}"/>
-<g font-family="${FONT}">
-${out.join("\n")}
-</g>
-</svg>
-`;
+  const h = Math.ceil(y + 48);
+  return svg(1280, h, title, `<rect width="1280" height="${h}" rx="40" fill="${C.mint}"/>\n<g font-family="${SANS}" fill="${C.ink}">\n${out.join("\n")}\n</g>`);
 }
 
 writeFileSync(OUT, render(await load()));
