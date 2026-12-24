@@ -1,10 +1,9 @@
 """Draws the fixed part of the profile picture (name, tagline, skills) into scripts/header.svg,
-and the framed NekoKit card into assets/nekokit.svg.
+and the frame of the NekoKit card into scripts/card.svg.
 
 Text becomes outlines, so it looks the same on every computer. Needs fonttools and Segoe UI Variable (Windows 11).
 Then run: GITHUB_TOKEN=... node scripts/activity.mjs
 """
-from base64 import b64encode
 from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -61,12 +60,10 @@ for s, w in zip(skills, widths):
 Path(__file__).with_name("scripts").joinpath("header.svg").write_text(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 530">\n' + "\n".join(out) + "\n</svg>\n", encoding="utf-8", newline="\n")
 
-# The NekoKit card. The curtain is a copy of brand/banner.webp in the NekoKit repo.
-ROOT = Path(__file__).parent
-curtain = b64encode((ROOT / "scripts/nekokit.webp").read_bytes()).decode()
-label = "NekoKit. Good Roblox games, built with any AI. View the repo."
-(ROOT / "assets/nekokit.svg").write_text(
+# The NekoKit card. activity.mjs replaces {banner} with the current brand/banner.webp of the NekoKit repo.
+label = "NekoKit, a kit for building Roblox games with AI. View the repo."
+Path(__file__).with_name("scripts").joinpath("card.svg").write_text(
     f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="{label}">\n'
     '<rect x="1" y="1" width="1278" height="638" rx="20" fill="#ffffff" stroke="#d4d4d4" stroke-width="2"/>\n'
-    f'<image x="48" y="44" width="1184" height="488" href="data:image/webp;base64,{curtain}"/>\n'
+    '<image x="48" y="44" width="1184" height="488" href="data:image/webp;base64,{banner}"/>\n'
     + text("View the repo", 64, 592, 32, SEMIBOLD, "#22406f")[0] + "\n</svg>\n", encoding="utf-8", newline="\n")

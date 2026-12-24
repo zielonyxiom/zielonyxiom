@@ -21,5 +21,6 @@ white, tight semibold headline, hairline rules.
   picture and the only other color.
 - Sentence case, two weights: regular and semibold.
 
-`assets/profile.svg` is redrawn every day by GitHub Actions. To change the name, tagline, skills or the
-NekoKit card (`assets/nekokit.svg`), edit and run `generate.py`.
+GitHub Actions redraws both pictures every 6 hours: the contribution graph, the latest work in public projects (version,
+stars, date, newest change) and the NekoKit banner. Private repos and forks never show. A new public repo shows up by
+itself. To change the name, tagline, skills or the frame of the card, edit and run `generate.py`.
