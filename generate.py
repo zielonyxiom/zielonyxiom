@@ -1,5 +1,5 @@
 """Draws the fixed part of the profile picture (name, tagline, skills) into scripts/header.svg,
-and the framed prepkit card into assets/prepkit.svg.
+and the framed NekoKit card into assets/nekokit.svg.
 
 Text becomes outlines, so it looks the same on every computer. Needs fonttools and Segoe UI Variable (Windows 11).
 Then run: GITHUB_TOKEN=... node scripts/activity.mjs
@@ -12,7 +12,6 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 INK, BODY, LINE, GREEN = "#171717", "#4d4d4d", "#ebebeb", "#2ea44f"
-GREEN_TEXT = "#1a7f37"  # darker, so small text stays readable
 LEFT, RIGHT = 96, 1184
 
 
@@ -62,18 +61,12 @@ for s, w in zip(skills, widths):
 Path(__file__).with_name("scripts").joinpath("header.svg").write_text(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 530">\n' + "\n".join(out) + "\n</svg>\n", encoding="utf-8", newline="\n")
 
-# The prepkit card. Its pictures are copies of brand/things in the roblox-prepkit repo.
+# The NekoKit card. The curtain is a copy of brand/banner.webp in the NekoKit repo.
 ROOT = Path(__file__).parent
-card = ['<rect x="1" y="1" width="1278" height="558" rx="20" fill="#ffffff" stroke="#d4d4d4" stroke-width="2"/>']
-path, _, mids = text("prepkıt", LEFT - 1, 192, 112, SEMIBOLD, INK, -0.035)
-card += [path, stud(mids[5], 118, 19)]
-for i, line in enumerate(["Everything your coding", "agent needs to build", "good Roblox games."]):
-    card.append(text(line, LEFT, 292 + i * 52, 40, REGULAR, BODY, -0.01)[0])
-card.append(text("View the repo", LEFT, 466, 32, SEMIBOLD, GREEN_TEXT)[0])
-for i, thing in enumerate(["brick", "book", "camera", "axe", "pad", "lens", "brush", "wrench"]):
-    data = b64encode((ROOT / "scripts/prepkit" / f"{thing}.webp").read_bytes()).decode()
-    card.append(f'<image x="{584 + i % 4 * 152}" y="{122 + i // 4 * 172}" width="144" height="144" href="data:image/webp;base64,{data}"/>')
-label = "prepkit. Everything your coding agent needs to build good Roblox games. View the repo."
-(ROOT / "assets/prepkit.svg").write_text(
-    f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-label="{label}">\n'
-    + "\n".join(card) + "\n</svg>\n", encoding="utf-8", newline="\n")
+curtain = b64encode((ROOT / "scripts/nekokit.webp").read_bytes()).decode()
+label = "NekoKit. Good Roblox games, built with Codex. View the repo."
+(ROOT / "assets/nekokit.svg").write_text(
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="{label}">\n'
+    '<rect x="1" y="1" width="1278" height="638" rx="20" fill="#ffffff" stroke="#d4d4d4" stroke-width="2"/>\n'
+    f'<image x="48" y="44" width="1184" height="488" href="data:image/webp;base64,{curtain}"/>\n'
+    + text("View the repo", 64, 592, 32, SEMIBOLD, "#22406f")[0] + "\n</svg>\n", encoding="utf-8", newline="\n")
