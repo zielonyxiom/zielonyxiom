@@ -64,7 +64,7 @@ Path(__file__).with_name("scripts").joinpath("header.svg").write_text(
 # The NekoKit card. The curtain is a copy of brand/banner.webp in the NekoKit repo.
 ROOT = Path(__file__).parent
 curtain = b64encode((ROOT / "scripts/nekokit.webp").read_bytes()).decode()
-label = "NekoKit. Good Roblox games, built with Codex. View the repo."
+label = "NekoKit. Good Roblox games, built with any AI. View the repo."
 (ROOT / "assets/nekokit.svg").write_text(
     f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="{label}">\n'
     '<rect x="1" y="1" width="1278" height="638" rx="20" fill="#ffffff" stroke="#d4d4d4" stroke-width="2"/>\n'
