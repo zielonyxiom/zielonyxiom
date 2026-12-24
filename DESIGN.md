@@ -13,10 +13,12 @@ white, tight semibold headline, hairline rules.
 | Tagline | `#4d4d4d` |
 | Month labels | `#666666` |
 | Hairlines | `#ebebeb` |
-| Green | `#2ea44f` |
+| Green | `#2ea44f`, small text `#1a7f37` |
+| Card frame | `#d4d4d4` |
 
-- Everything lines up on one left edge. No cards, shadows, gradients, characters or motion.
+- Everything lines up on one left edge. No shadows, gradients, characters or motion.
+- One framed card, for prepkit. It links to the repo, and its eight tools are the only pictures.
 - Sentence case, two weights: regular and semibold.
 
-`assets/profile.svg` is redrawn every day by GitHub Actions. To change the name, tagline or skills, edit and run
-`generate.py`.
+`assets/profile.svg` is redrawn every day by GitHub Actions. To change the name, tagline, skills or the
+prepkit card (`assets/prepkit.svg`), edit and run `generate.py`.
