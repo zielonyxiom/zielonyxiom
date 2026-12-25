@@ -17,8 +17,8 @@
 <text x="96" y="882" font-size="30" font-weight="600" fill="#171717">Latest work</text>
 <path d="M96 910H1184" stroke="#ebebeb" stroke-width="2"/>
 <text x="96" y="962" font-size="32" font-weight="600" fill="#171717">NekoKit</text>
-<text x="1184" y="962" font-size="26" text-anchor="end" fill="#666666">New, Dec 24, 2026</text>
-<text x="96" y="1004" font-size="28" fill="#4d4d4d">Long rounds can go on after a restart (1.7.0)</text>
+<text x="1184" y="962" font-size="26" text-anchor="end" fill="#666666">New, Dec 25, 2026</text>
+<text x="96" y="1004" font-size="28" fill="#4d4d4d">Sunny Patch: say what flat.mjs draws</text>
 <path d="M96 1038H1184" stroke="#ebebeb" stroke-width="2"/>
 <text x="96" y="1090" font-size="32" font-weight="600" fill="#171717">modelkit</text>
 <text x="1184" y="1090" font-size="26" text-anchor="end" fill="#666666">v2.0.0, 4 stars, Dec 24, 2026</text>
